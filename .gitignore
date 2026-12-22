@@ -1,0 +1,8 @@
+# secrets / local only
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*private*.json
+application/storage/logs/*.log

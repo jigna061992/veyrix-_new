@@ -1,0 +1,5 @@
+*
+!public/
+!blockchain/
+!blockchain/*.json
+!.gitignore

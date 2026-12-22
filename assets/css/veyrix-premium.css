@@ -1,0 +1,610 @@
+/* ============================================================
+   VEYRIX — Premium member-panel layer
+   Loaded AFTER veyrix-base.css / veyrix-user-theme.css so it wins.
+   Everything is scoped to body:has(.pc-header-brand) = member panel only,
+   so the admin panel and auth pages are untouched.
+   Adds: centered full logo in the header, a TitanX-style animated
+   dot-network background, and premium glass/glow cards.
+   ============================================================ */
+
+/* ---------------- Taller header + centered full logo ---------------- */
+body:has(.pc-header-brand) .pc-header            { min-height: 66px !important; }
+body:has(.pc-header-brand) .pc-container         { top: 66px !important; z-index: 2; }
+@media (max-width: 1024px) {
+    body:has(.pc-header-brand) .pc-container      { top: 66px !important; }
+}
+body:has(.pc-header-brand) .pc-header .header-wrapper {
+    min-height: 66px; align-items: center; position: relative;
+}
+
+/* The brand <a> holds the full logo image (globe + V + VEYRIX wordmark).
+   Center it in the bar on every screen size and make it large. */
+body:has(.pc-header-brand) .pc-header-brand {
+    display: flex !important;
+    align-items: center; justify-content: center;
+    position: absolute;
+    left: 50% !important; top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: auto !important;
+    pointer-events: auto;
+    z-index: 1;
+}
+body:has(.pc-header-brand) .pc-header-brand-logo {
+    display: block !important;
+    height: clamp(64px, 13vw, 84px) !important;
+    width: auto !important;
+    filter: drop-shadow(0 4px 18px rgba(0, 190, 255, .55));
+    animation: vx-logo-float 4.5s ease-in-out infinite;
+}
+/* The logo already contains the VEYRIX wordmark, so hide the text fallback. */
+body:has(.pc-header-brand) .pc-header-brand-text { display: none !important; }
+
+@keyframes vx-logo-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    body:has(.pc-header-brand) .pc-header-brand-logo { animation: none; }
+}
+/* Keep the logo clear of the hamburger (left) and wallet (right) on phones. */
+@media (max-width: 575.98px) {
+    body:has(.pc-header-brand) .pc-header-brand-logo { height: clamp(54px, 15vw, 72px) !important; }
+}
+
+/* ---------------- Sidebar polish ---------------- */
+body:has(.pc-header-brand) .pc-sidebar .m-header { min-height: 66px !important; }
+body:has(.pc-header-brand) .pc-sidebar .m-header .vx-logo {
+    height: 54px !important;
+    filter: drop-shadow(0 4px 16px rgba(0, 190, 255, .55)) !important;
+}
+
+/* ---------------- Dot-network background (TitanX style) ---------------- */
+#vxDots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .9;
+}
+.vx-grid-fx {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+        linear-gradient(rgba(31, 162, 255, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(31, 162, 255, .05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 75%);
+}
+/* Make sure the real UI paints above the canvas + grid.
+   NOTE: do NOT change .fx-mobile-tabs positioning here — it must stay
+   position:fixed (bottom bar); only lift its stacking above the canvas. */
+body:has(.pc-header-brand) .pc-content { position: relative; z-index: 2; }
+body:has(.pc-header-brand) .fx-mobile-tabs { z-index: 5 !important; }
+
+/* ---------------- Premium glass / glow cards ---------------- */
+body:has(.pc-header-brand) .fx-hero {
+    position: relative; overflow: hidden;
+    background:
+        radial-gradient(120% 160% at 0% 0%, rgba(8, 123, 255, .30), transparent 55%),
+        linear-gradient(135deg, rgba(0, 217, 255, .14), rgba(6, 23, 71, .92)) !important;
+    border: 1px solid rgba(56, 189, 248, .35) !important;
+    box-shadow: 0 12px 44px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+body:has(.pc-header-brand) .fx-hero::before {
+    content: ''; position: absolute; top: -60%; right: -8%;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 217, 255, .28), transparent 70%);
+    filter: blur(8px); pointer-events: none;
+}
+
+/* ===== TitanX card (exact recipe from TitenX member/dashboard.blade.php):
+   .frosted-card  = rgba(8,15,30,.82) + blur(14px) saturate(150%)
+   .lighting-card = 1px rgba(255,255,255,.08) border, 0 8px 24px shadow,
+                    lift 2px on hover. rounded-2xl = 16px.
+   No gradients, no photos, no top sheen. ===== */
+body:has(.pc-header-brand) .fx-stat-card,
+body:has(.pc-header-brand) .fx-referral-card,
+body:has(.pc-header-brand) .pc-content .card.fx-stat-card,
+body:has(.pc-header-brand) .pc-content .card.fx-referral-card,
+body:has(.pc-header-brand) .fx-top-cards .card,
+body:has(.pc-header-brand) .fx-top4.fx-top-cards .fx-income-card.card,
+body:has(.pc-header-brand) .fx-top4.fx-top-cards .fx-stat-card.card {
+    position: relative; overflow: hidden;
+    background: rgba(8, 15, 30, .82) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, .08) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 24px rgba(3, 6, 15, .6) !important;
+    transition: transform .25s cubic-bezier(.16, 1, .3, 1), border-color .25s ease, box-shadow .25s ease;
+}
+/* kill every old decoration: sheen lines, accent bars, overlays */
+body:has(.pc-header-brand) .fx-stat-card::before,
+body:has(.pc-header-brand) .fx-stat-card::after,
+body:has(.pc-header-brand) .fx-referral-card::before,
+body:has(.pc-header-brand) .fx-referral-card::after,
+body:has(.pc-header-brand) .fx-top-cards .card::before,
+body:has(.pc-header-brand) .fx-top-cards .card::after,
+body:has(.pc-header-brand) .fx-top-cards .fx-stat-card::after { content: none !important; display: none !important; }
+
+body:has(.pc-header-brand) .fx-stat-card:hover,
+body:has(.pc-header-brand) .fx-referral-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(31, 162, 255, .35) !important;
+    box-shadow: 0 8px 30px -4px rgba(31, 162, 255, .18), 0 8px 24px rgba(3, 6, 15, .6) !important;
+}
+
+/* Header row like TitanX: round icon left, small grey label + bold white text */
+body:has(.pc-header-brand) .fx-top-cards .fx-info-head {
+    display: flex !important; align-items: center !important; gap: 10px !important;
+    height: auto !important; min-height: 0 !important;
+}
+body:has(.pc-header-brand) .fx-top-cards .fx-direct-tree .fx-info-head { align-items: center !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-info-title {
+    color: #fff !important; font-weight: 800 !important;
+    font-size: 15px !important; line-height: 1.2 !important;
+    white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+}
+body:has(.pc-header-brand) .fx-top-cards .fx-info-head > div { min-width: 0 !important; flex: 1 1 auto; }
+body:has(.pc-header-brand) .fx-top-cards .card,
+body:has(.pc-header-brand) .fx-top-cards .card-body,
+body:has(.pc-header-brand) .fx-stat-card .card-body { min-width: 0 !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body:has(.pc-header-brand) .fx-top-cards .fx-info-sub {
+    color: #94a3b8 !important; font-size: 11px !important; line-height: 1.3 !important;
+    white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; margin-top: 2px !important;
+}
+/* Top-4 cards: drop the old square/cqw sizing (huge empty space on
+   desktop) — natural height, fixed px type, same on every screen size. */
+body:has(.pc-header-brand) .fx-top-cards .card {
+    /* keep container-type: inline-size — leftover cqw rules must stay card-relative */
+    aspect-ratio: auto !important; height: 100% !important; container-type: inline-size !important;
+}
+body:has(.pc-header-brand) .fx-top-cards .card .card-body {
+    display: flex !important; flex-direction: column !important;
+    padding: 14px !important; gap: 12px !important; height: 100%;
+}
+body:has(.pc-header-brand) .fx-top-cards .fx-income-total {
+    display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 2px !important; margin: 0 !important;
+}
+body:has(.pc-header-brand) .fx-top-cards .fx-income-label { font-size: 12px !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-income-amount { font-size: 26px !important; line-height: 1.1 !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-withdraw-btn {
+    font-size: 14px !important; padding: 9px 8px !important; margin-top: auto !important;
+    border-radius: 12px !important;
+}
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-rows { margin-top: auto !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-row { padding: 9px 0 !important; gap: 6px !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-row:last-child { border-bottom: 0 !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-key { font-size: 12px !important; }
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-val { font-size: 15px !important; margin-left: auto; text-align: right; }
+
+/* Rows inside Weekly cards: label grey, value white extrabold, faint divider */
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-key,
+body:has(.pc-header-brand) .fx-top-cards .fx-income-label,
+body:has(.pc-header-brand) .fx-stat-card .fx-label {
+    color: #94a3b8 !important; font-weight: 500 !important; text-transform: none !important;
+    letter-spacing: 0 !important; font-size: 11px !important;
+}
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-val,
+body:has(.pc-header-brand) .fx-top-cards .fx-income-amount,
+body:has(.pc-header-brand) .fx-stat-card .fx-value {
+    color: #fff !important; font-weight: 800 !important; text-shadow: none !important;
+}
+body:has(.pc-header-brand) .fx-top-cards .fx-weekly-row { border-bottom: 1px solid rgba(255, 255, 255, .06) !important; }
+body:has(.pc-header-brand) .fx-state.is-on  { color: #7fd320 !important; }
+body:has(.pc-header-brand) .fx-state.is-off { color: #94a3b8 !important; }
+
+/* ---------------- Footer: logo + slogan (TitanX style) ---------------- */
+body:has(.pc-header-brand) .vx-footer {
+    background: linear-gradient(180deg, rgba(5, 11, 32, 0) 0%, rgba(5, 11, 32, .6) 100%) !important;
+    border-top: 1px solid rgba(56, 189, 248, .22) !important;
+}
+body:has(.pc-header-brand) .vx-footer .vx-footer-inner {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    text-align: center; padding: 22px 12px 10px;
+}
+body:has(.pc-header-brand) .vx-footer-brand img {
+    height: 54px; width: auto; display: block;
+    filter: drop-shadow(0 4px 16px rgba(0, 190, 255, .5));
+}
+body:has(.pc-header-brand) .vx-footer-slogan {
+    margin: 0; display: flex; align-items: center; gap: 10px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .04em;
+    color: #cfe4fb; text-transform: uppercase;
+}
+body:has(.pc-header-brand) .vx-footer-slogan .vx-line {
+    display: inline-block; width: 28px; height: 1px;
+}
+body:has(.pc-header-brand) .vx-footer-slogan .vx-line-l { background: linear-gradient(90deg, transparent, #087BFF); }
+body:has(.pc-header-brand) .vx-footer-slogan .vx-line-r { background: linear-gradient(90deg, #00D9FF, transparent); }
+body:has(.pc-header-brand) .vx-footer-badges {
+    margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: center; gap: 6px 12px; font-size: 10.5px; color: #8298B5;
+}
+body:has(.pc-header-brand) .vx-footer-badges i { color: #00D9FF; margin-right: 3px; }
+body:has(.pc-header-brand) .vx-footer-badges .vx-dot { opacity: .5; }
+body:has(.pc-header-brand) .vx-footer-copy { margin: 4px 0 0; font-size: 10.5px; color: #64788f; }
+
+/* TitanX icon badge: w-9 h-9 rounded-full, 15% tint fill, 35% tint border.
+   Default cyan; colour per card from its accent class. */
+body:has(.pc-header-brand) .fx-icon-badge,
+body:has(.pc-header-brand) .fx-info-icon,
+body:has(.pc-header-brand) .fx-top-cards .fx-info-icon {
+    width: 38px !important; height: 38px !important; min-width: 38px; flex: 0 0 38px;
+    border-radius: 50% !important;
+    display: grid !important; place-items: center !important;
+    padding: 0 !important; margin-bottom: 0;
+    background: rgba(0, 210, 255, .15) !important;
+    border: 1px solid rgba(0, 210, 255, .35) !important;
+    color: #22d3ee !important;
+    box-shadow: none !important;
+}
+body:has(.pc-header-brand) .fx-icon-badge i,
+body:has(.pc-header-brand) .fx-info-icon i { font-size: 17px !important; line-height: 1 !important; color: inherit !important; }
+body:has(.pc-header-brand) .fx-stat-card .fx-icon-badge { margin-bottom: 12px !important; }
+
+/* Lower KPI cards (System ID, Current Slot, …) — TitanX tile layout:
+   [round icon] | small grey label
+                | bold white value          */
+body:has(.pc-header-brand) .fx-stat-card:not(.fx-weekly-card):not(.fx-direct-tree) .card-body {
+    display: grid !important;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 10px; row-gap: 2px;
+    align-items: center;
+    padding: 13px 14px !important;
+}
+body:has(.pc-header-brand) .fx-stat-card:not(.fx-weekly-card):not(.fx-direct-tree) .fx-icon-badge {
+    grid-column: 1; grid-row: 1 / span 2; margin: 0 !important;
+}
+body:has(.pc-header-brand) .fx-stat-card:not(.fx-weekly-card):not(.fx-direct-tree) .fx-label {
+    grid-column: 2; grid-row: 1; align-self: end; margin: 0 !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body:has(.pc-header-brand) .fx-stat-card:not(.fx-weekly-card):not(.fx-direct-tree) .fx-value {
+    grid-column: 2; grid-row: 2; align-self: start; margin: 0 !important;
+    font-size: 17px !important; line-height: 1.25 !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Wallet boxes (USDT Added / Spent / Income / Total) — TitanX tiles with a
+   round icon on the left, label + value + note on the right. */
+body:has(.pc-header-brand) .fx-wal-item {
+    display: grid !important;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 10px; row-gap: 1px; align-items: center;
+    padding: 12px 13px !important;
+    background: rgba(255, 255, 255, .025) !important;
+    border: 1px solid rgba(255, 255, 255, .07) !important;
+    border-radius: 14px !important;
+}
+body:has(.pc-header-brand) .fx-wal-item > .fx-wal-ic {
+    grid-column: 1; grid-row: 1 / span 3; align-self: center;
+    width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(0, 210, 255, .15); border: 1px solid rgba(0, 210, 255, .35); color: #22d3ee;
+}
+body:has(.pc-header-brand) .fx-wal-item > .fx-wal-ic i { font-size: 17px; line-height: 1; }
+body:has(.pc-header-brand) .fx-wal-item > .fx-wal-label,
+body:has(.pc-header-brand) .fx-wal-item > b,
+body:has(.pc-header-brand) .fx-wal-item > small { grid-column: 2; min-width: 0; }
+body:has(.pc-header-brand) .fx-wal-item > .fx-wal-label {
+    color: #94a3b8 !important; font-size: 11px !important; font-weight: 500 !important;
+    text-transform: none !important; letter-spacing: 0 !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body:has(.pc-header-brand) .fx-wal-item > b { font-size: 17px !important; line-height: 1.25 !important; }
+body:has(.pc-header-brand) .fx-wal-item > small {
+    color: #64748b !important; font-size: 10.5px !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body:has(.pc-header-brand) .fx-wal-item.is-neg > .fx-wal-ic { background: rgba(248, 113, 113, .14); border-color: rgba(248, 113, 113, .38); color: #f87171; }
+body:has(.pc-header-brand) .fx-wal-item.is-pos > .fx-wal-ic { background: rgba(127, 211, 32, .15); border-color: rgba(127, 211, 32, .38); color: #7fd320; }
+body:has(.pc-header-brand) .fx-wal-item.is-pos > b { color: #7fd320 !important; }
+body:has(.pc-header-brand) .fx-wal-item.is-total {
+    background: rgba(0, 210, 255, .06) !important; border-color: rgba(0, 210, 255, .35) !important;
+}
+body:has(.pc-header-brand) .fx-wal-item.is-total > b { color: #22d3ee !important; font-size: 17px !important; }
+
+/* blue */
+body:has(.pc-header-brand) .accent-violet .fx-icon-badge,
+body:has(.pc-header-brand) .accent-violet .fx-info-icon,
+body:has(.pc-header-brand) .accent-blue .fx-icon-badge,
+body:has(.pc-header-brand) .accent-blue .fx-info-icon {
+    background: rgba(31, 162, 255, .15) !important; border-color: rgba(31, 162, 255, .35) !important; color: #60a5fa !important;
+}
+/* lime */
+body:has(.pc-header-brand) .accent-teal .fx-icon-badge,
+body:has(.pc-header-brand) .accent-teal .fx-info-icon {
+    background: rgba(127, 211, 32, .15) !important; border-color: rgba(127, 211, 32, .35) !important; color: #7fd320 !important;
+}
+/* cyan (pink accent + My Income) */
+body:has(.pc-header-brand) .accent-pink .fx-icon-badge,
+body:has(.pc-header-brand) .accent-pink .fx-info-icon,
+body:has(.pc-header-brand) .fx-income-card .fx-info-icon {
+    background: rgba(0, 210, 255, .15) !important; border-color: rgba(0, 210, 255, .35) !important; color: #22d3ee !important;
+}
+
+/* =====================================================================
+   VX dashboard cards (TitanX-style) — new markup, independent of fx-*
+   ===================================================================== */
+.vx-section{position:relative;margin:0 0 22px}
+.vx-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.vx-sec-title{display:flex;align-items:center;gap:10px;min-width:0}
+.vx-sec-ic{flex:0 0 34px;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(0,210,255,.18),rgba(31,162,255,.12));border:1px solid rgba(0,210,255,.35);color:#22d3ee;font-size:18px;line-height:1}
+.vx-sec-ic i,.vx-ic i{display:block;line-height:1}
+.vx-sec-name{color:#fff;font-size:16px;font-weight:800;line-height:1.2;letter-spacing:.01em}
+.vx-sec-sub{color:#94a3b8;font-size:12px;line-height:1.35;margin-top:2px}
+.vx-sec-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(0,210,255,.4);background:rgba(0,210,255,.08);
+  color:#22d3ee;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.vx-sec-btn:hover{background:rgba(0,210,255,.16)}
+.vx-sec-btn:disabled{opacity:.5;cursor:default}
+
+.vx-addr,.vx-tile{background:rgba(8,15,30,.82);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 8px 24px rgba(3,6,15,.6);transition:transform .2s,border-color .2s}
+.vx-addr{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px}
+.vx-addr-text{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.vx-addr-val{color:#e2e8f0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Consolas,monospace}
+.pc-content .vx-addr .vx-copy{flex:0 0 38px;width:38px;height:38px;padding:0;margin:0;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,210,255,.12);border:1px solid rgba(0,210,255,.4);color:#22d3ee;font-size:17px;box-shadow:none}
+.pc-content .vx-addr .vx-copy:hover{background:rgba(0,210,255,.22)}
+
+.vx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.vx-tile{display:flex;flex-direction:column;gap:4px;padding:14px;min-width:0;text-decoration:none;color:inherit}
+a.vx-tile:hover,.vx-tile:hover{transform:translateY(-2px);border-color:rgba(31,162,255,.35);color:inherit;text-decoration:none}
+.vx-tile-hl{border-color:rgba(0,210,255,.35);background:linear-gradient(160deg,rgba(0,210,255,.10),rgba(8,15,30,.85) 60%)}
+.vx-tile-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.vx-ic{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;border:1px solid}
+.vx-cyan{background:rgba(0,210,255,.15);border-color:rgba(0,210,255,.35);color:#22d3ee}
+.vx-blue{background:rgba(31,162,255,.15);border-color:rgba(31,162,255,.35);color:#60a5fa}
+.vx-lime{background:rgba(127,211,32,.15);border-color:rgba(127,211,32,.35);color:#8fe03a}
+.vx-red{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.35);color:#f87171}
+.vx-tag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.vx-label{color:#94a3b8;font-size:12px;font-weight:600;line-height:1.3}
+.vx-value{color:#fff;font-size:20px;font-weight:800;line-height:1.2;word-break:break-word}
+.vx-sub{color:#64748b;font-size:11px;line-height:1.35}
+.vx-foot{display:flex;align-items:center;gap:5px;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);color:#cbd5e1;font-size:11.5px;font-weight:600}
+.vx-foot i{color:#22d3ee}
+.vx-t-cyan{color:#22d3ee}.vx-t-lime{color:#8fe03a}.vx-t-red{color:#f87171}.vx-t-muted{color:#94a3b8;font-size:17px}
+#fxWallet.is-error [data-wal="note"],[data-wal="note"].is-error{color:#f87171}
+
+@media (max-width:991.98px){.vx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:575.98px){
+  .vx-grid{gap:10px}
+  .vx-tile{padding:12px}
+  .vx-ic{flex-basis:32px;width:32px;height:32px;font-size:16px}
+  .vx-value{font-size:17px}
+  .vx-t-muted{font-size:15px}
+  .vx-sec-name{font-size:15px}
+  .vx-sec-btn span{display:none}
+  .vx-sec-btn{padding:7px 9px}
+}
+@media (max-width:359.98px){.vx-grid{grid-template-columns:1fr}}
+
+/* ---------- Welcome card (dashboard) + user card (sidebar) ---------- */
+.vx-avatar{position:relative;flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#2d73ff,#00c8ff);color:#fff;font-size:26px;font-weight:800;line-height:1;
+  box-shadow:0 0 0 3px #071431,0 0 0 5px rgba(0,210,255,.55),0 0 26px rgba(0,180,255,.45)}
+.vx-avatar i{display:block;line-height:1}
+.vx-welcome{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,340px);align-items:center;gap:6px 20px;
+  padding:22px 24px;margin:0 0 22px;border-radius:20px;border:1px solid rgba(0,210,255,.3);
+  background:radial-gradient(circle at 100% 0,rgba(0,210,255,.22),transparent 45%),radial-gradient(circle at 0 100%,rgba(45,115,255,.25),transparent 50%),rgba(8,15,30,.88);
+  box-shadow:0 14px 34px rgba(3,6,15,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.vx-welcome::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#00d2ff,#2d73ff,transparent)}
+.vx-welcome-text{min-width:0}
+.vx-welcome-hi{display:block;color:#22d3ee;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.3}
+.pc-content .vx-welcome-name{margin:2px 0 10px;font-size:26px;font-weight:800;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.vx-welcome-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vx-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.4;color:#dbe7f7;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);white-space:nowrap}
+.vx-chip .ti{color:#22d3ee;font-size:14px;line-height:1}
+.vx-dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.vx-chip.is-on{color:#8fe03a;background:rgba(127,211,32,.12);border-color:rgba(127,211,32,.4)}
+.vx-chip.is-off{color:#fbbf24;background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4)}
+.vx-welcome-line{margin:0;color:#a9b9cf;font-size:13.5px;line-height:1.55;padding-left:20px;border-left:1px solid rgba(255,255,255,.12)}
+
+.vx-side-user{display:flex;align-items:center;gap:13px;margin:14px 14px 6px;padding:13px;border-radius:16px;text-decoration:none!important;min-width:0;
+  background:linear-gradient(145deg,rgba(45,115,255,.2),rgba(6,17,48,.9));border:1px solid rgba(0,210,255,.28);transition:border-color .2s}
+.vx-side-user:hover{border-color:rgba(0,210,255,.6)}
+.vx-side-user .vx-avatar{width:42px;height:42px;font-size:18px;box-shadow:0 0 0 2px #071431,0 0 0 3px rgba(0,210,255,.5),0 0 14px rgba(0,180,255,.35)}
+.vx-side-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.vx-side-text b{color:#f1f6ff;font-size:14.5px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vx-side-text small{color:#9fb2cc;font-size:12px;line-height:1.35}
+.vx-side-edit{flex:0 0 32px;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#22d3ee;font-size:16px;
+  background:rgba(0,210,255,.1);border:1px solid rgba(0,210,255,.32)}
+.vx-side-edit i{display:block;line-height:1}
+
+@media (max-width:991.98px){
+  .vx-welcome{grid-template-columns:auto minmax(0,1fr)}
+  .vx-welcome-line{grid-column:1/-1;padding:12px 0 0;margin-top:10px;border-left:0;border-top:1px solid rgba(255,255,255,.1)}
+}
+@media (max-width:575.98px){
+  .vx-welcome{padding:18px 16px;gap:4px 16px;border-radius:18px}
+  .vx-welcome .vx-avatar{width:56px;height:56px;font-size:23px}
+  .pc-content .vx-welcome-name{font-size:21px;margin-bottom:8px}
+  .vx-welcome-line{font-size:13px}
+}
+
+/* ---------- Referral link / wallet cards: compact, light running round the border ---------- */
+@property --vx-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes vx-run{to{--vx-ang:360deg}}
+.vx-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.vx-lk{min-width:0;padding:9px 11px 11px;border-radius:15px;border:1.5px solid transparent;
+  background:linear-gradient(135deg,#0b2340,#0a1230 60%,#08182e) padding-box,
+    conic-gradient(from var(--vx-ang),rgba(45,115,255,.28) 0 50%,#2d73ff 68%,#00d2ff 82%,#b6ff5c 94%,#fff 97%,rgba(45,115,255,.28) 100%) border-box;
+  box-shadow:0 6px 18px rgba(3,6,15,.5),0 0 14px rgba(0,180,255,.12);animation:vx-run 5s linear infinite}
+.vx-lk + .vx-lk{animation-delay:-2.5s}
+.vx-lk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.vx-lk-title{flex:0 0 auto;color:#fff;font-size:13.5px;font-weight:700;line-height:1.3}
+.vx-lk-meta{min-width:0;color:#a9bdd8;font-size:11.5px;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vx-lk-row{display:flex;align-items:center;gap:7px}
+.vx-lk-field{flex:1 1 auto;min-width:0;height:36px;line-height:34px;padding:0 11px;border-radius:10px;background:rgba(2,6,20,.75);border:1px solid rgba(120,170,230,.22);
+  color:#e0ebfb;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vx-lk-btn{position:relative;flex:0 0 36px;width:36px;height:36px;padding:0;border:0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff!important;font-size:16px;
+  cursor:pointer;text-decoration:none!important;transition:filter .15s}
+.vx-lk-btn::after{content:"";position:absolute;inset:-4px -3px} /* bigger touch area */
+.vx-lk-btn i{display:block;line-height:1;color:#fff}
+.vx-lk-btn:hover{filter:brightness(1.15)}
+.vx-lk-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vx-lk-btn:disabled{opacity:.4;cursor:not-allowed}
+.vx-lk-btn.is-copy{background:linear-gradient(145deg,#3d8bff,#1747d1)}
+.vx-lk-btn.is-share{background:linear-gradient(145deg,#12cdf0,#0684ad)}
+@media (max-width:991.98px){.vx-links{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media (prefers-reduced-motion:reduce){.vx-lk{animation:none}}
+
+/* ---------- Header: VEYRIX name only (no emblem) ---------- */
+body:has(.pc-header-brand) .pc-header .pc-header-brand-logo{width:210px!important;height:auto!important;max-width:none}
+@media (max-width:575.98px){
+  /* menu button left, wallet right: 78px kept free on each side */
+  body:has(.pc-header-brand) .pc-header .pc-header-brand-logo{width:min(165px,calc(100vw - 156px))!important;height:auto!important}
+}
+body:has(.pc-header-brand) .pc-header,body:has(.pc-header-brand) .pc-header .header-wrapper{height:66px!important}
+body:has(.pc-header-brand) .pc-sidebar .m-header{height:66px!important;padding:5px 18px!important}
+@media (max-width:359.98px){.vx-lk-meta{font-size:10.5px}.vx-lk-head{gap:6px}.vx-lk-title{font-size:13px}}
+
+/* ---------- Header wallet button (dot: green = connected, grey = not) ---------- */
+body:has(.pc-header-brand) .pc-header #wallet{display:none!important}
+.vx-hd-wallet{position:relative;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#5fe3ff;font-size:20px;
+  background:linear-gradient(145deg,rgba(45,115,255,.35),rgba(0,210,255,.12));border:1px solid rgba(0,210,255,.45);box-shadow:0 0 14px rgba(0,180,255,.25);transition:border-color .2s,box-shadow .2s}
+.vx-hd-wallet i{display:block;line-height:1;color:inherit}
+.vx-hd-wallet::after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#7f8ea6;border:2px solid #071431}
+#wallet[src*="c-wallet"] + .vx-hd-wallet::after{background:#8fe03a;box-shadow:0 0 8px #8fe03a}
+.pc-head-link:hover .vx-hd-wallet,.pc-head-link.show .vx-hd-wallet{border-color:#00d2ff;box-shadow:0 0 18px rgba(0,210,255,.5)}
+/* the template hides every span of this link on phones */
+body:has(.pc-header-brand) .pc-header .header-user-profile .pc-head-link>.vx-hd-wallet{display:flex}
+body:has(.pc-header-brand) .pc-header .header-user-profile .pc-head-link>.vx-hd-wallet>i{display:block}
+body:has(.pc-header-brand) .pc-header .header-user-profile .pc-head-link{padding:0!important}
+.pc-header .vx-hd-wallet{flex:0 0 40px;margin:0}
+body:has(.pc-header-brand) .pc-header .header-user-profile .vx-hd-wallet>i{margin:0!important;padding:0!important}
+.vx-hd-wallet::after{right:3px;top:3px;width:9px;height:9px;border-width:1.5px}
+
+/* ---------- Light running round every card (dashboard tiles) ---------- */
+.vx-tile,a.vx-tile:hover,.vx-tile:hover{border:1.5px solid transparent}
+.vx-tile{--t:0,210,255;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(155deg,#0b1a36,#070d1e 70%) padding-box,
+    conic-gradient(from var(--vx-ang),rgba(var(--t),.16) 0 55%,rgba(var(--t),.75) 78%,#b6ff5c 93%,#fff 97%,rgba(var(--t),.16) 100%) border-box;
+  animation:vx-run 6s linear infinite}
+.vx-tile:nth-child(2){--t:70,130,255;animation-delay:-1.5s}
+.vx-tile:nth-child(3){--t:127,211,32;animation-delay:-3s}
+.vx-tile:nth-child(4){animation-delay:-4.5s}
+@media (prefers-reduced-motion:reduce){.vx-tile{animation:none}}
+
+/* =====================================================================
+   Inner pages (income, wallet, team, profile, support): same cards as the
+   dashboard. Scoped to the member panel; the admin pages share the .vx-* names.
+   ===================================================================== */
+body:has(.pc-header-brand) .pc-content h1.vx-sec-name{margin:0;font-size:18px;color:#fff}
+body:has(.pc-header-brand) .pc-content .vx-grid{margin-bottom:16px}
+.vx-grid.vx-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+body:has(.pc-header-brand) .vx-page .vx-tile-top{margin-bottom:6px}
+body:has(.pc-header-brand) .vx-page .vx-sub{color:#8fa3bf}
+
+body:has(.pc-header-brand) .vx-page .vx-card{padding:16px;margin-bottom:16px;border-radius:18px;border:1.5px solid transparent;
+  background:linear-gradient(155deg,#0b1a36,#070d1e 70%) padding-box,
+    conic-gradient(from var(--vx-ang),rgba(45,115,255,.22) 0 60%,#2d73ff 76%,#00d2ff 88%,#b6ff5c 95%,#fff 97%,rgba(45,115,255,.22) 100%) border-box;
+  box-shadow:0 8px 24px rgba(3,6,15,.5);animation:vx-run 8s linear infinite}
+body:has(.pc-header-brand) .vx-page .vx-card:nth-of-type(even){animation-delay:-4s}
+body:has(.pc-header-brand) .vx-page .vx-section-head{gap:10px;margin-bottom:14px}
+body:has(.pc-header-brand) .vx-page .vx-section-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;font-size:18px;color:#22d3ee;background:rgba(0,210,255,.12);border-color:rgba(0,210,255,.35)}
+body:has(.pc-header-brand) .vx-page .vx-section-icon i{display:block;line-height:1}
+body:has(.pc-header-brand) .vx-page .vx-section-title{font-size:15px;color:#fff}
+.vx-count{margin-left:auto;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#b9cbe4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);white-space:nowrap}
+.vx-dim{color:#8fa3bf;font-weight:500}
+.vx-money{color:#8fe03a;font-size:15px;font-weight:800;white-space:nowrap}
+.vx-money.is-gold{color:#ffc65c}.vx-money.is-red{color:#ff8494}
+body:has(.pc-header-brand) .vx-page .vx-empty{padding:22px 10px;font-size:14px}
+body:has(.pc-header-brand) .vx-page .vx-note{font-size:13px}
+body:has(.pc-header-brand) .vx-page .vx-badge{white-space:nowrap}
+body:has(.pc-header-brand) .vx-page label.vx-tab{margin:0;cursor:pointer}
+.vx-tab input{position:absolute;opacity:0;pointer-events:none}
+.vx-tab:has(input:checked){color:#fff!important;background:linear-gradient(135deg,#087BFF,#00D9FF);border-color:transparent}
+.vx-tab:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}
+
+/* income-by-type / slots-needed boxes */
+body:has(.pc-header-brand) .vx-page .vx-rule{background:rgba(2,6,20,.5);border-color:rgba(120,170,230,.16)}
+body:has(.pc-header-brand) .vx-page .vx-rule b{font-size:16px}
+body:has(.pc-header-brand) .vx-page .vx-rule span{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;line-height:1.3;display:block}
+.vx-rules.vx-rules-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* weekly reward places */
+.vx-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vx-place{--m:255,198,92;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;border-radius:14px;text-align:center;
+  background:radial-gradient(circle at 50% 0,rgba(var(--m),.22),transparent 65%),rgba(2,6,20,.5);border:1px solid rgba(var(--m),.4)}
+.vx-place.is-2{--m:190,208,232}.vx-place.is-3{--m:224,150,96}
+.vx-place i{font-size:28px;line-height:1;color:rgb(var(--m))}
+.vx-place span{color:rgb(var(--m));font-size:12px;font-weight:800}
+.vx-place b{color:#fff;font-size:18px;font-weight:800;line-height:1.2}
+.vx-place small{color:#8fa3bf;font-size:12px}
+
+/* tables: one line per row; when wider than the screen only the table scrolls sideways */
+body:has(.pc-header-brand) .vx-page .vx-table-wrap{border:0;border-radius:0;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#1f7fd6 rgba(255,255,255,.08)}
+.vx-table-wrap::-webkit-scrollbar{height:5px}.vx-table-wrap::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:9px}.vx-table-wrap::-webkit-scrollbar-thumb{background:#1f7fd6;border-radius:9px}
+.vx-tx{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:nowrap}
+body:has(.pc-header-brand) .vx-page .vx-table{min-width:0}
+body:has(.pc-header-brand) .vx-page .vx-table thead th{padding:9px 12px;background:rgba(0,210,255,.07);border-bottom:1px solid rgba(0,210,255,.2);color:#8fdcf5;font-size:11.5px;letter-spacing:.03em;text-transform:none}
+body:has(.pc-header-brand) .vx-page .vx-table thead th:first-child{border-radius:10px 0 0 10px}
+body:has(.pc-header-brand) .vx-page .vx-table thead th:last-child{border-radius:0 10px 10px 0}
+body:has(.pc-header-brand) .vx-page .vx-table tbody td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.06);color:#d5e2f4;font-size:13px;white-space:nowrap}
+body:has(.pc-header-brand) .vx-page .vx-table tbody td.vx-dim{color:#8fa3bf}
+.vx-table td b{color:#fff}.vx-table td b.vx-money{color:#8fe03a}.vx-table td b.vx-money.is-gold{color:#ffc65c}.vx-table td b.vx-money.is-red{color:#ff8494}
+.vx-pager:not(:empty){margin-top:14px}
+.vx-dt-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12.5px}
+.vx-dt-foot .dataTables_info,.vx-dt-foot .dataTables_paginate,.vx-dt-foot .pagination{padding:0!important;margin:0!important}
+@media (max-width:767.98px){
+  body:has(.pc-header-brand) .vx-page .vx-table thead th{padding:8px 10px}
+  body:has(.pc-header-brand) .vx-page .vx-table tbody td{padding:9px 10px;font-size:12.5px}
+  body:has(.pc-header-brand) .vx-page .vx-card{padding:13px;margin-bottom:14px}
+  .vx-dt-foot{justify-content:center}
+}
+
+/* filters and forms */
+.vx-filter{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:10px}
+.vx-narrow{max-width:720px;margin:0 auto}
+body:has(.pc-header-brand) .vx-page .vx-form .form-floating,body:has(.pc-header-brand) .vx-page .vx-form .form-group{margin-bottom:0!important}
+body:has(.pc-header-brand) .vx-page .vx-form .btn-submit{height:46px;border-radius:12px}
+.vx-done{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;text-align:center}
+.vx-done-ic{width:58px;height:58px;margin-bottom:6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:#06210a;background:#8fe03a;box-shadow:0 0 26px rgba(143,224,58,.45)}
+.vx-done-ic i{display:block;line-height:1}
+.vx-done b{color:#fff;font-size:18px}.vx-done p{margin:0 0 10px;color:#a9b9cf;font-size:13.5px}
+.vx-qr{text-align:center;margin-bottom:16px}
+.vx-qr img{width:176px;max-width:100%;padding:8px;border-radius:14px;background:#fff}
+.vx-qr p{margin:12px 0 6px;color:#a9b9cf;font-size:13px}
+.vx-qr code{padding:5px 10px;border-radius:8px;background:rgba(2,6,20,.7);color:#7de9ff;font-size:14px;overflow-wrap:anywhere}
+
+/* support chat */
+.vx-chat .modal-content{background:#0a1733;border:1px solid rgba(0,210,255,.35);border-radius:18px}
+.vx-chat .modal-title{color:#fff;font-size:15px}
+.vx-chat .modal-header,.vx-chat .modal-footer{border-color:rgba(255,255,255,.08);padding:12px 14px}
+.vx-chat .modal-footer{flex-wrap:nowrap;gap:8px}
+.vx-chat .modal-footer>*{margin:0}
+.vx-chat #chatmsg{height:320px;overflow-y:auto}
+.vx-chat .outgoing{text-align:right}
+.vx-chat .bubble{display:inline-block;max-width:85%;padding:8px 12px;margin-bottom:8px;border-radius:14px;text-align:left;background:rgba(255,255,255,.09)}
+.vx-chat .outgoing .bubble{background:#1c5fe0}
+.vx-chat .bubble p{margin:0;color:#fff;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+@media (max-width:575.98px){
+  .vx-grid.vx-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vx-grid.vx-grid-3>.vx-tile:last-child{grid-column:1/-1}
+  .vx-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vx-place b{font-size:15px}
+  .vx-stage-grid{gap:10px!important}
+  .vx-stage{padding:12px!important}
+}
+@media (prefers-reduced-motion:reduce){body:has(.pc-header-brand) .vx-page .vx-card{animation:none}}
+/* list loading box: inside its own card, not over the filters */
+body:has(.pc-header-brand) .vx-page .dataTables_wrapper{position:relative;min-height:96px}
+body:has(.pc-header-brand) .vx-page .dataTables_processing{top:50%!important;margin-top:-18px!important}
+body:has(.pc-header-brand) .vx-page .dataTables_wrapper:has(.dataTables_empty) .vx-dt-foot{display:none}
+.vx-page .vx-link{white-space:nowrap}
+@media (max-width:359.98px){
+  body:has(.pc-header-brand) .vx-page .vx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vx-page .vx-stage-grid{grid-template-columns:minmax(0,1fr)!important}
+  .vx-page .vx-sec-head .vx-chip{font-size:11px;padding:3px 8px}
+}
+
+/* phones: long words ("Commission") stay inside the 3-column income boxes */
+@media (max-width: 575.98px) {
+  body:has(.pc-header-brand) .vx-rules .vx-rule { padding-left: 4px !important; padding-right: 4px !important; min-width: 0; }
+  body:has(.pc-header-brand) .vx-rules .vx-rule span { font-size: 11px !important; line-height: 1.3; overflow-wrap: anywhere; }
+}
