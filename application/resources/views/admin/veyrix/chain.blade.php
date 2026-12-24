@@ -122,7 +122,7 @@
     function vxBusy(on) { if (on) { $.blockUI({ message: 'Please wait…' }); } else { $.unblockUI(); } }
     function vxMsg(ok, text) { if (window.cuteAlert) { cuteAlert({ type: ok ? 'success' : 'error', title: ok ? 'Done' : 'Error', message: text, buttonText: 'OK' }); } else { alert(text); } }
 </script>
-<script src="{{ URL::to('/') }}/assets/common/js/veyrix-chain.0.1.js?v=4"></script>
+<script src="{{ URL::to('/') }}/assets/common/js/veyrix-chain.0.1.js?v=6"></script>
 <script>
     $('#vxSyncBtn').on('click', async function () {
         vxBusy(true);

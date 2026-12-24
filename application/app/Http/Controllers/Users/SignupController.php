@@ -61,6 +61,21 @@ class SignupController extends Controller
 		return $object;
 	}
 
+    // Registration rule: the sponsor must be active (own Slot 1). The company
+    // (no sponsor of its own) is exempt. Same rule as VeyrixCore register().
+    private function sponsorIsActive(User $sponsor): bool
+    {
+        if ((int) $sponsor->referral_id <= 0) {
+            return true;
+        }
+        return \App\Models\VeyrixSlotPurchase::where('user_id', $sponsor->id)->where('slot_number', 1)->exists();
+    }
+
+    private function sponsorNotActiveMessage(): string
+    {
+        return 'This sponsor is not active yet. The sponsor must activate Slot 1 before anyone can register under them.';
+    }
+
     public function checkSponorid(Request $request){
         try{
             $request->validate([
@@ -79,6 +94,9 @@ class SignupController extends Controller
             $chain = app(\App\Services\Veyrix\Chain\VeyrixChain::class);
             if ($chain->enabled() && !(int) $sponsor->chain_registered) {
                 return response()->json(array('success'=> false, 'error'=> 'This sponsor has not joined on chain yet.'), 200);
+            }
+            if (!$this->sponsorIsActive($sponsor)) {
+                return response()->json(array('success'=> false, 'error'=> $this->sponsorNotActiveMessage()), 200);
             }
             
             return response()->json(array('success'=> true, 'error'=> '', 'name'=>$name, 'wallet' => $chain->normalize($sponsor->username)), 200);
@@ -113,6 +131,9 @@ class SignupController extends Controller
             if($sponsor == null)
             {
                 return response()->json(array('success'=> false, 'error'=> 'Invalid sponsor id'), 200);
+            }
+            if (!$this->sponsorIsActive($sponsor)) {
+                return response()->json(array('success'=> false, 'error'=> $this->sponsorNotActiveMessage()), 200);
             }
 
             $chk_wallet = User::where('username','=',$data["userwallet"])->first();

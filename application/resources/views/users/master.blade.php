@@ -737,7 +737,7 @@
             }
         @endphp
         <script>window.veyrixChain = @json($vxChainCfg);</script>
-        <script src="{{ URL::to('/') }}/assets/common/js/veyrix-chain.0.1.js?v=4"></script>
+        <script src="{{ URL::to('/') }}/assets/common/js/veyrix-chain.0.1.js?v=6"></script>
         @include('users.veyrix.partials.chain-join')
     @endif
 

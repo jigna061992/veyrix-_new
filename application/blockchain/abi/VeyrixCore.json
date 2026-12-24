@@ -2,15 +2,15 @@
   "contract": "VeyrixCore",
   "network": "bscTestnet",
   "chainId": 97,
-  "address": "0x5761d11dD91a7977c622014AB0fe1c9B66ADcA8f",
-  "deployBlock": 149614649,
-  "deployTx": "0x72eba69eaa648d062c6a1263170df2a0e3687db85bf6f8a7c20db977681bdcd0",
+  "address": "0x8dd099db2E400872063bAe8bDfACd36dc27551A6",
+  "deployBlock": 150149167,
+  "deployTx": "0xd9078bf451b705d4cebc0a9ad8d51b8a0737a00b00f0703c579ca9c229336dbb",
   "usdt": "0x65100813fEB38174Fd26457BbD13dc75D5E5D74c",
   "usdtDecimals": 18,
   "company": "0xCCF83ec48aebe0E3FC89a7F8D6fD3C4377c3f772",
-  "deployer": "0x4735BD05669119bffAcB9776e0D7FBAb68eFbCFe",
-  "deployedAt": "2026-12-20T17:12:08.423Z",
-  "explorer": "https://testnet.bscscan.com/address/0x5761d11dD91a7977c622014AB0fe1c9B66ADcA8f",
+  "deployer": "0x16F295d7D4547516C07d79eA9d529A0CDeEce798",
+  "deployedAt": "2026-12-23T12:08:30.379Z",
+  "explorer": "https://testnet.bscscan.com/address/0x8dd099db2E400872063bAe8bDfACd36dc27551A6",
   "abi": [
     {
       "inputs": [
@@ -81,6 +81,16 @@
     {
       "inputs": [],
       "name": "Reentrancy",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "SponsorNoSlot1",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "SponsorNotActive",
       "type": "error"
     },
     {

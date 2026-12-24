@@ -179,6 +179,26 @@ class VeyrixSlotService
     // ------------------------------------------------------------------
 
     /** @return int[] slot numbers this member has paid for */
+    /**
+     * Slot 1 / One Stroke (client decision 2026-12-23, same rule as the
+     * contract): the buyer's sponsor must own Slot 1 already. No sponsor, or
+     * the sponsor is the company (top of the sponsor chain) -> no check.
+     */
+    public function assertSponsorHasSlot1(User $buyer): void
+    {
+        $sponsorId = (int) $buyer->referral_id;
+        if ($sponsorId <= 0) {
+            return;
+        }
+        $sponsor = User::find($sponsorId);
+        if ($sponsor === null || (int) $sponsor->referral_id <= 0) {
+            return;
+        }
+        if (!VeyrixSlotPurchase::where('user_id', $sponsorId)->where('slot_number', 1)->exists()) {
+            throw new RuntimeException('Your sponsor must activate Slot 1 first. You can activate Slot 1 after your sponsor is active in Slot 1.');
+        }
+    }
+
     public function ownedSlotNumbers(int $userId): array
     {
         return VeyrixSlotPurchase::where('user_id', $userId)
@@ -289,6 +309,9 @@ class VeyrixSlotService
                 if ((int) $progress['next_slot'] !== $slotNumber) {
                     throw new RuntimeException('Please activate slots in sequence. Only Slot '.$progress['next_slot'].' can be purchased now.');
                 }
+                if ($slotNumber === 1) {
+                    $this->assertSponsorHasSlot1($buyer);
+                }
 
                 $hash = $mock->demoTxHash();
                 $mock->debit((int) $buyer->id, $amount, 'slot_purchase', $hash, 'Slot '.$slotNumber.' purchase');
@@ -333,6 +356,7 @@ class VeyrixSlotService
                 if (\App\Models\VeyrixOneStroke::where('user_id', $locked->id)->exists()) {
                     throw new RuntimeException('You already activated One Stroke.');
                 }
+                $this->assertSponsorHasSlot1($locked);
 
                 $mock->debit((int) $locked->id, $bundle['total'], 'one_stroke', null,
                     'One Stroke — Slots '.implode(', ', $bundle['slots']).' together');
@@ -458,10 +482,15 @@ class VeyrixSlotService
         $label = ($source === VeyrixSlotNode::SOURCE_REBIRTH ? 'Rebirth' : 'Purchase').' Slot '.$slotNumber.' ($'.number_format($amount, 2).') by '.$this->shortWallet($owner->username);
         $distributed = 0.0;
 
-        // 40% Direct Commission -> sponsor (original sponsor, also for rebirth IDs)
+        // 40% Direct Commission -> original sponsor (also on spillover and for
+        // rebirth IDs) if the sponsor is active (owns Slot 1), same rule as the
+        // contract. The company (top of the sponsor chain) needs no slot.
+        // Not active -> stays in the company share below.
         $directPercent = (float) config('veyrix.direct_percent', 40);
         $directAmount = $this->percentOf($amount, $directPercent);
-        if ($sponsor !== null && $directAmount > 0) {
+        $sponsorActive = $sponsor !== null && ((int) $sponsor->referral_id <= 0
+            || VeyrixSlotPurchase::where('user_id', $sponsor->id)->where('slot_number', 1)->exists());
+        if ($sponsorActive && $directAmount > 0) {
             $this->creditMember($sponsor, $node, null, VeyrixCommission::TYPE_DIRECT, null, $directPercent, $directAmount,
                 'Veyrix Direct Commission '.$this->pct($directPercent).' — '.$label);
             $distributed += $directAmount;

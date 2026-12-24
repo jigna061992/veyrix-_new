@@ -26,6 +26,8 @@
     "0x40c6fd32": "Your sponsor has not joined on chain yet. Ask your sponsor to join first.",
     "0xaba47339": "Join on chain first (register with your sponsor).",
     "0xe2e67765": "Slots must be activated in order (or One Stroke is only for members with no slot).",
+    "0xb4545a99": "Your sponsor must activate Slot 1 first. You can activate Slot 1 after your sponsor is active in Slot 1.",
+    "0xf831a286": "This sponsor is not active yet. The sponsor must activate Slot 1 before anyone can register under them.",
     "0xf499da20": "USDT payment failed: check your Mock USDT balance and approval.",
     "0x4d63c252": "Nothing to pay.",
     "0xab143c06": "Busy, please try again."
@@ -168,9 +170,28 @@
     var sp = String(cfg().sponsorWallet || "");
     if (!/^0x[0-9a-fA-F]{40}$/.test(sp)) throw new Error("Join on chain first (register with your sponsor).");
     if ((await member(sp)).id === 0) throw new Error("Your sponsor (" + sp.slice(0, 6) + "..." + sp.slice(-4) + ") has not joined the Veyrix contract yet. Ask your sponsor to join first — no payment was made.");
+    await ensureSponsorActive(sp);
     if (onStep) onStep("register");
     await send(from, cfg().core, SEL.register + encAddress(sp));
     return true;
+  }
+
+  // Slot 1 / One Stroke: the on-chain sponsor must own Slot 1 (company: no check).
+  // Same rule as VeyrixCore (SponsorNoSlot1); checked here so no gas is spent.
+  // register: the sponsor must be active (own Slot 1); company: no check.
+  // Same rule as VeyrixCore (SponsorNotActive); checked here so no gas is spent.
+  async function ensureSponsorActive(sp) {
+    sp = String(sp || "").toLowerCase();
+    if (sp === String(cfg().company || "").toLowerCase()) return;
+    var m = await member(sp);
+    if (m.id === 0 || /^0x0{40}$/.test(String(m.sponsor))) return; // unknown: contract says UnknownSponsor; no sponsor = company
+    if (m.maxSlot === 0) throw new Error(ERRORS["0xf831a286"]);
+  }
+
+  async function ensureSponsorSlot1(from) {
+    var sp = (await member(from)).sponsor.toLowerCase();
+    if (/^0x0{40}$/.test(sp) || sp === String(cfg().company || "").toLowerCase()) return;
+    if ((await member(sp)).maxSlot === 0) throw new Error(ERRORS["0xb4545a99"]);
   }
 
   async function checkFunds(from, units) {
@@ -195,6 +216,7 @@
     },
 
     register: async function (from, sponsor, onHash) {
+      await ensureSponsorActive(sponsor);
       return send(from, cfg().core, SEL.register + encAddress(sponsor), onHash);
     },
 
@@ -204,6 +226,7 @@
       var price = BigInt(await call(cfg().core, SEL.price + encUint(slot)));
       await checkFunds(from, price);
       await ensureJoined(from, onStep);
+      if (Number(slot) === 1) await ensureSponsorSlot1(from);
       await approveIfNeeded(from, price, onStep);
       if (onStep) onStep("buy");
       return send(from, cfg().core, SEL.buySlot + encUint(slot));
@@ -213,6 +236,7 @@
       var price = BigInt(await call(cfg().core, SEL.oneStrokePrice));
       await checkFunds(from, price);
       await ensureJoined(from, onStep);
+      await ensureSponsorSlot1(from);
       await approveIfNeeded(from, price, onStep);
       if (onStep) onStep("buy");
       return send(from, cfg().core, SEL.buyOneStroke);

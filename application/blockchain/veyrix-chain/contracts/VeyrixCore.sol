@@ -10,6 +10,9 @@ pragma solidity ^0.8.24;
  *
  * Rules (Veyrix_Project_Report.pdf + client decisions, 2026-12-17):
  *  - 15 slots, bought in order (Slot N after N-1), each once. Slot 16 = Open-End, not sold.
+ *  - Slot 1 (also One Stroke): the buyer's sponsor must already own Slot 1
+ *    (client decision 2026-12-23). Sponsor = company -> no check. Slots 2..15
+ *    have no such check (placement below).
  *  - OWN tree per member per slot (PDF section 3, client decision 2026-12-20): a
  *    new ID sits under its SPONSOR: first empty spot below the sponsor's active
  *    ID, top -> bottom, left -> right (2 under each; a 3rd direct goes under the
@@ -17,7 +20,8 @@ pragma solidity ^0.8.24;
  *    is used. No upline with that slot -> the ID has nobody above it (top).
  *    Each ID's own 4 levels below it = 30 spots (L1 2, L2 4, L3 8, L4 16).
  *  - Every ID (purchase or rebirth), value V:
- *      40%   direct  -> buyer's sponsor (company if none)
+ *      40%   direct  -> buyer's original sponsor, also on spillover, if the
+ *            sponsor is active (owns Slot 1); company if none / not active
  *      2.5 / 5 / 10 / 20% -> the 1st..4th ID above it in the tree (parent,
  *            grand-parent, ...). Missing upline -> company.
  *      9.5%  reserved for pools (Salary 4 x 1%, Reward 2%, Lottery 1% weekly;
@@ -188,6 +192,8 @@ contract VeyrixCore {
     error BadAddress();
     error NothingToPay();
     error BadSeed();
+    error SponsorNoSlot1();
+    error SponsorNotActive();
 
     modifier nonReentrant() {
         if (_lock != 1) revert Reentrancy();
@@ -242,6 +248,8 @@ contract VeyrixCore {
     function register(address sponsor) external nonReentrant {
         if (members[msg.sender].id != 0) revert AlreadyRegistered();
         if (members[sponsor].id == 0) revert UnknownSponsor();
+        // sponsor must be active (own Slot 1); the company is exempt
+        if (sponsor != company && members[sponsor].maxSlot == 0) revert SponsorNotActive();
         _addMember(msg.sender, sponsor);
     }
 
@@ -250,6 +258,7 @@ contract VeyrixCore {
         Member storage m = members[msg.sender];
         if (m.id == 0) revert NotRegistered();
         if (slot != uint256(m.maxSlot) + 1 || slot > MAX_SLOT) revert WrongSlot();
+        if (slot == 1) _requireSponsorSlot1(m.sponsor);
         _closePeriods();
         uint256 value = price(slot);
         _pull(value);
@@ -264,6 +273,7 @@ contract VeyrixCore {
         Member storage m = members[msg.sender];
         if (m.id == 0) revert NotRegistered();
         if (m.maxSlot != 0) revert WrongSlot();
+        _requireSponsorSlot1(m.sponsor);
         _closePeriods();
         _pull(oneStrokePrice());
         for (uint256 s = 1; s <= ONE_STROKE_SLOTS; ++s) {
@@ -276,6 +286,13 @@ contract VeyrixCore {
         emit OneStrokeJoined(msg.sender);
         _work(REBIRTHS_PER_TX, QUEUE_STEPS_PER_TX / 2);
         _flushCompany();
+    }
+
+    /// Slot 1 / One Stroke: the sponsor must own Slot 1 already. No sponsor
+    /// (the company itself) or sponsor = company -> no check.
+    function _requireSponsorSlot1(address sponsor) private view {
+        if (sponsor == address(0) || sponsor == company) return;
+        if (members[sponsor].maxSlot == 0) revert SponsorNoSlot1();
     }
 
     /// Anyone: close finished days/weeks, create queued rebirths, pay queued pool payouts.
@@ -450,10 +467,11 @@ contract VeyrixCore {
         uint256 used = (value * POOL_RESERVE_BPS) / BPS;
         reservedOpen += used;
 
-        // 40% direct -> original sponsor
+        // 40% direct -> original sponsor, also on spillover, if the sponsor is
+        // active (owns Slot 1); no sponsor or not active -> company
         address sp = members[owner].sponsor;
         uint256 direct = (value * DIRECT_BPS) / BPS;
-        _pay(sp == address(0) ? company : sp, direct, KIND_DIRECT, 0, id);
+        _pay(sp == address(0) || members[sp].maxSlot == 0 ? company : sp, direct, KIND_DIRECT, 0, id);
         used += direct;
 
         if (parent != 0) used += _levels(id, value);
